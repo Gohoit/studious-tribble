@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Random Phone Redirector — Contact Now</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;margin:0;background:#f6f7fb;color:#0b1020;display:flex;align-items:center;justify-content:center;height:100vh}
+    .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 10px 30px rgba(11,16,32,0.08);max-width:420px;width:92%;text-align:center}
+    h1{font-size:18px;margin:0 0 8px}
+    p{margin:8px 0;color:#333}
+    .number{font-weight:600;font-size:20px;margin:8px 0}
+    .actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+    a.btn{display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:600}
+    a.primary{background:#0b69ff;color:#fff}
+    a.secondary{background:#fff;border:1px solid #e6e8ef;color:#0b1020}
+    .muted{color:#6b7280;font-size:13px;margin-top:10px}
+  </style>
+</head>
+<body>
+<div class="card" id="card">
+  <h1>Contact</h1>
+  <p id="msg">Picking a number...</p>
+  <div class="number" id="number">--</div>
+  <div class="actions" id="actions" style="display:none">
+    <a id="contactBtn" class="btn primary" href="#" role="button">Contact Now</a>
+    <a id="waBtn" class="btn secondary" href="#" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+  <div class="muted">If the button doesn't open a dialer, tap the number above to copy or use your phone's dialer app.</div>
+</div>
+
+<script>
+(function(){
+  // All 46 numbers (as tel: links)
+  const numbers = [
+    'tel:+919038489068', 'tel:+918400493328', 'tel:+919286034717', 'tel:+917826026950',
+    'tel:+919850572431', 'tel:+917096111602', 'tel:+919203144184', 'tel:+919055757210',
+    'tel:+919347552430', 'tel:+919914943465', 'tel:+917358499357', 'tel:+918108032956',
+    'tel:+918086044876', 'tel:+916005587306', 'tel:+916307682928', 'tel:+918750380637',
+    'tel:+917206532482', 'tel:+918110945282', 'tel:+919588125947', 'tel:+916379406685',
+    'tel:+919866479216', 'tel:+918807642132', 'tel:+919546866503', 'tel:+918590136155',
+    'tel:+918492973843', 'tel:+918875808152', 'tel:+919741333494', 'tel:+918904410331',
+    'tel:+919329174076', 'tel:+919315341275', 'tel:+919532211157', 'tel:+918856078026',
+    'tel:+919329493664', 'tel:+919813369771', 'tel:+918434107079', 'tel:+919243513407',
+    'tel:+918260215439', 'tel:+918625007228', 'tel:+919985585214', 'tel:+919387799542',
+    'tel:+919104269463', 'tel:+917893272200', 'tel:+916264952744', 'tel:+919735313709',
+    'tel:+919667025254', 'tel:+919934092311'
+  ];
+
+  function sanitizePhone(tel){
+    // returns plain phone digits with plus, e.g. +919038489068
+    return tel.replace(/^tel:/i, '').replace(/[^+0-9]/g, '');
+  }
+
+  function getRandomNumber(){
+    return numbers[Math.floor(Math.random()*numbers.length)];
+  }
+
+  function tryShow(){
+    const hash = location.hash || '';
+    const q = new URLSearchParams(hash.replace(/^#/, ''));
+    const id = q.get('id');
+    if(id === 'random'){
+      const selected = getRandomNumber();
+      const plain = sanitizePhone(selected);
+      document.getElementById('msg').textContent = 'Tap the button to contact the selected number:';
+      document.getElementById('number').textContent = plain;
+      const contactBtn = document.getElementById('contactBtn');
+      const waBtn = document.getElementById('waBtn');
+      contactBtn.href = selected;
+      // WhatsApp web link (works on phone and desktop)
+      waBtn.href = 'https://wa.me/' + plain.replace('+','');
+      document.getElementById('actions').style.display = 'flex';
+      // also make the number clickable to copy on click (mobile friendly)
+      const numberEl = document.getElementById('number');
+      numberEl.style.cursor = 'pointer';
+      numberEl.addEventListener('click', function(){
+        // copy to clipboard where supported
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(plain).then(()=>{
+            alert('Number copied: ' + plain);
+          }).catch(()=>{
+            // fallback alert
+            alert('Tap and hold the number to copy: ' + plain);
+          });
+        } else {
+          alert('Tap and hold the number to copy: ' + plain);
+        }
+      });
+    } else {
+      document.getElementById('msg').textContent = 'Use the URL with #id=random to get a random contact.';
+      document.getElementById('number').textContent = '';
+      document.getElementById('actions').style.display = 'none';
+    }
+  }
+
+  tryShow();
+})();
+</script>
+</body>
+</html>
